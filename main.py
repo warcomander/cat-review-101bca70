@@ -5,7 +5,9 @@ The review, in the cat's own voice: the human bought a standing desk to
 fix his back, and now he stands all day, further from the cat's lap than
 ever. The cat does not care about spinal health; it cares about lap
 geometry. It is written exactly as-is, one line, one sentence, no trailing
-newline, so the bytes are identical on every run.
+newline, so the bytes are identical on every run. The entry is a single
+sentence on purpose: the bounty asks for one line, and the cat's verdict
+fits in exactly one.
 
 The script is deliberately boring: it checks the line against the
 competition's gate (1 to 199 characters, one line, one sentence, not
