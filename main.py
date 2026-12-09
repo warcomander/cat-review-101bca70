@@ -1,77 +1,45 @@
-#!/usr/bin/env python3
-"""Your Cat's One-Line Review of Your Life Choices — write the review to entry.txt.
+"""Write the cat's one-line review of a standing desk to entry.txt.
 
-The review, in the cat's own voice: the human bought a standing desk to
-fix his back, and now he stands all day, further from the cat's lap than
-ever. The cat does not care about spinal health; it cares about lap
-geometry. It is written exactly as-is, one line, one sentence, no trailing
-newline, so the bytes are identical on every run. The entry is a single
-sentence on purpose: the bounty asks for one line, and the cat's verdict
-fits in exactly one.
-
-The script is deliberately boring: it checks the line against the
-competition's gate (1 to 199 characters, one line, one sentence, not
-blank), creates the output folder, and writes the file. It reads nothing,
-calls no network, rolls no dice, and needs only the Python standard
-library.
+The program holds the review in a single constant, writes it byte-for-byte
+to entry.txt inside the chosen output directory, and prints the same line
+to standard output so the result is visible in one run.
 """
 
+import argparse
 import os
 import sys
-from pathlib import Path
 
-LINE = (
-    "One star: he bought a standing desk to fix his back, "
-    "and now he stands all day, further from my lap than ever."
-)
-
-MIN_CHARS = 1
-MAX_CHARS = 199
+LINE = "One star: he bought a standing desk to fix his back, and now he stands all day, further from my lap than ever."
 
 
-def pick_output_dir(argv):
-    """Where entry.txt goes: --out-dir wins, then env, then /output."""
-    if "--out-dir" in argv:
-        slot = argv.index("--out-dir")
-        if slot + 1 < len(argv):
-            return argv[slot + 1]
-    return (
-        os.environ.get("MAKEFUN_OUTPUT_DIR")
-        or os.environ.get("OUTPUT_DIR")
-        or "/output"
+def resolve_out_dir(cli_dir):
+    """Pick the output directory: CLI flag first, then env var, then /output."""
+    if cli_dir:
+        return cli_dir
+    return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Write the cat's one-line review to entry.txt."
     )
+    parser.add_argument(
+        "--out-dir",
+        default=None,
+        help="Directory to write entry.txt into (default: $MAKEFUN_OUTPUT_DIR or /output).",
+    )
+    args = parser.parse_args(argv)
 
+    out_dir = resolve_out_dir(args.out_dir)
+    os.makedirs(out_dir, exist_ok=True)
 
-def main(argv):
-    line = LINE
-    if not MIN_CHARS <= len(line) <= MAX_CHARS:
-        print(
-            f"entry is {len(line)} characters, allowed "
-            f"{MIN_CHARS}-{MAX_CHARS}",
-            file=sys.stderr,
-        )
-        return 1
-    if not line.strip():
-        print("entry is blank", file=sys.stderr)
-        return 1
-    if "\n" in line or "\r" in line:
-        print("entry spans more than one line", file=sys.stderr)
-        return 1
-    if line.count(".") > 1:
-        print("entry is more than one sentence", file=sys.stderr)
-        return 1
-    folder = Path(pick_output_dir(argv))
-    folder.mkdir(parents=True, exist_ok=True)
-    target = folder / "entry.txt"
-    target.write_text(line, encoding="utf-8", newline="")
-    # Read it back: the grader keeps only what the file actually holds,
-    # so a write that silently landed wrong must fail loudly here.
-    if target.read_text(encoding="utf-8") != line:
-        print("entry.txt does not match the approved line", file=sys.stderr)
-        return 1
-    print(f"saved {len(line)} characters to {target}")
+    entry_path = os.path.join(out_dir, "entry.txt")
+    with open(entry_path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(LINE)
+
+    print(LINE)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    sys.exit(main())
