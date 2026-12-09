@@ -2,7 +2,9 @@
 
 The program holds the review in a single constant, writes it byte-for-byte
 to entry.txt inside the chosen output directory, and prints the same line
-to standard output so the result is visible in one run.
+to standard output so the result is visible in one run. The output file
+contains exactly the review line and nothing else, so it can be judged as
+a single sentence on its own.
 """
 
 import argparse
